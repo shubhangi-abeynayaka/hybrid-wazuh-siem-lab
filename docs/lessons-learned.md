@@ -11,7 +11,7 @@ This document outlines the technical challenges, debugging workflows, and archit
 * **The 60-Second Timeout Twist:** Initially, with no explicit timeout defined in `ossec.conf`, Wazuh applied a permanent block, requiring emergency recovery by opening the local VirtualBox GUI console directly on the Ubuntu hypervisor guest as root and flushing the firewall rules (`sudo iptables -F`). To optimize testing iteration speed and prevent permanent lockouts, I added an explicit `<timeout>60</timeout>` tag to the active-response block, ensuring the `iptables` drop rule automatically expires after 60 seconds while still fully validating automated containment.
 * **What I'd Change:**
   1. **Network Architecture:** Configure the VM using a Host-Only or Bridged adapter rather than NAT so that the host machine has a dedicated, non-gateway IP address.
-  2. **Active Response Allowlisting:** Explicitly add administrative host IPs and gateway addresses to Wazuh’s global `<white_list>` configuration block to ensure security tools never target management interfaces.
+  2. **Active Response Allowlisting:** Once management and attacker IPs are separated (unlike single-gateway NAT, where allowlisting `10.0.2.2` would prevent blocking simulated attacks), explicitly add administrative host IPs and gateway addresses to Wazuh’s global `<white_list>` configuration block so security tools never target management interfaces.
   3. **Staged Rollout:** Test active response scripts using logging-only or non-critical interfaces before applying automated blocking rules to production firewalls.
 
 ---
@@ -36,7 +36,7 @@ This document outlines the technical challenges, debugging workflows, and archit
   * Monitor service health and active response triggers directly via diagnostic logs rather than guessing:
     * `/var/ossec/logs/ossec.log`
     * `/var/ossec/logs/active-responses.log`
-    * `/var/ossec/bin/wazuh-manager` status checks.
+    * `/var/ossec/bin/wazuh-control status`
 
 ---
 
