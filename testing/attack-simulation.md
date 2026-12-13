@@ -76,15 +76,14 @@ ssh subhangi@localhost -p 2222
 2026/11/14 21:06:07 active-response/bin/firewall-drop: Ended
 ```
 
-- **Side effect:** because `10.0.2.2` is the NAT gateway, blocking it also cut my SSH session and the dashboard port forward. Details and fixes are in [lessons-learned.md](../docs/lessons-learned.md).
+- **Side effect:** Because `10.0.2.2` is the VirtualBox NAT gateway, blocking it immediately drops the active SSH session (`2222`) and Dashboard connection (`4433`). With `<timeout>60</timeout>` configured in the `<active-response>` block, the `iptables` rule automatically expires and restores connectivity after 60 seconds (see [lessons-learned.md](../docs/lessons-learned.md)).
 
 ### Recovery
 
-If the lab locks you out, open the VM directly from the VirtualBox console and flush the rules:
+Wait 60 seconds for the Active Response timeout to automatically remove the `iptables` block, or open the Ubuntu VM console directly in VirtualBox to flush the firewall rule immediately:
 
 ```bash
 sudo iptables -F
-```
 
 ### Evidence
 
