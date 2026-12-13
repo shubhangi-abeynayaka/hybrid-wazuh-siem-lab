@@ -5,7 +5,7 @@ This document describes how I generated test telemetry to validate the custom de
 | Scenario | Rule tested | MITRE ATT&CK | Result |
 | --- | --- | --- | --- |
 | 1. SSH brute force + automated containment | `100101` + `firewall-drop` | T1110 (Brute Force) | Detected, IP blocked |
-| 2. Windows Guest account enabled | `100200` | T1078 (Valid Accounts) | See status note in Scenario 2 |
+| 2. Windows Guest account enabled | `100200` | T1078 (Valid Accounts) | Detected (Level 12 alert) |
 
 ---
 
@@ -88,8 +88,9 @@ sudo iptables -F
 
 ### Evidence
 
-- `screenshots/03-active-response-firewall-drop.png`
-- `screenshots/01-dashboard-overview.png`
+![Active Response firewall-drop log and PowerShell test](../screenshots/03-active-response-firewall-drop.png)
+
+![Custom SOC Activity Overview Dashboard](../screenshots/01-dashboard-overview.png)
 
 ---
 
@@ -121,9 +122,12 @@ net user guest /active:no
 
 ### Observed Results
 
-> **Status:** update this section after running the test. Record the alert's timestamp, rule ID, and level as seen in Discover (filter: `rule.id: 100200`), and save a screenshot as `screenshots/04-guest-account-alert.png`. If you did not run this test, say so here.
+- **Detection:** Rule `100200` (Level 12, MITRE `T1078`) fired at `Nov 14, 2026 @ 19:37` (+0530) with description `"Windows Guest account was enabled."` after running `net user guest /active:yes` on the Windows 11 host.
+- **Before-and-After Validation:** Earlier test runs (`18:45` and `19:24`) matched the default parent rule (`60103` — *"User account enabled or created"*), confirming that custom rule `100200` successfully specialized the alert for the built-in `Guest` account.
 
----
+### Evidence
+
+![Rule 100200 Windows Guest Account Enabled Alert](../screenshots/04-guest-account-alert.png)
 
 ## Limitations
 
