@@ -84,6 +84,7 @@ Wait 60 seconds for the Active Response timeout to automatically remove the `ipt
 
 ```bash
 sudo iptables -F
+```
 
 ### Evidence
 
